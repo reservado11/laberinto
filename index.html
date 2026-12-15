@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Hola, ¿quieres jugar un juego?</title>
+<meta name="description" content="Un pequeño juego hecho con amor. Tres niveles y una sorpresa al final.">
+<meta property="og:title" content="Hola, ¿quieres jugar un juego?">
+<meta property="og:description" content="Un pequeño juego hecho con amor.">
+<meta name="theme-color" content="#f7dbe8">
+<style>
+:root{--ink:#36233b;--muted:#684d66;--pink:#f3a6c3;--light:#fff8ef;--lav:#ddc2f4;--shell:#fff3f9;--deep:#813e69;--edge:#4b304b;--shadow:#5b395c;font:15px/1.5 "Courier New",monospace;color:var(--ink);font-weight:600}
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:20px 16px;background:radial-gradient(circle,#deb4cc 1px,transparent 1.5px) 0 0/17px 17px,linear-gradient(165deg,#ffecdf,#f7e3f7 55%,#e7eafd)}
+button,input{font:inherit}button{cursor:pointer;touch-action:manipulation}button:focus-visible,input:focus-visible{outline:3px solid #794888;outline-offset:4px}button:disabled{opacity:.5;cursor:not-allowed}
+main{width:min(100%,515px);min-width:0;background:linear-gradient(160deg,#fff9f4,#fff0f9 59%,#eaf3fc);border:2px solid var(--edge);border-radius:22px;box-shadow:0 0 0 5px #f5a9c9,0 0 0 9px #e2c1f0,0 16px 0 #bf9eb74d;padding:clamp(12px,4vw,23px);position:relative}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.74rem;letter-spacing:.095em;text-transform:uppercase;margin:0 0 13px;color:var(--muted)}header .heart{font-size:1.1rem;line-height:1;color:var(--deep)}
+.steps{display:flex;gap:5px}.steps span{display:block;width:11px;height:7px;border:1px solid #866382;border-radius:3px;background:#efd9ec}.steps .active{background:#a94d82}.steps .done{background:#c17aab}
+[hidden]{display:none!important}h1,h2,p{margin:0}.panel{text-align:center;display:grid;justify-items:center;gap:14px}
+.banner{width:100%;border:2px solid var(--edge);border-radius:12px;background:linear-gradient(105deg,#f7b6c9,#e4c6f8);padding:11px 8px;box-shadow:0 3px 0 #7b4e7540}
+.banner .eyebrow{display:block;margin-bottom:4px;font-size:.67rem;letter-spacing:.18em;text-transform:uppercase;color:#613555}
+h1,h2{font-size:clamp(20px,5.4vw,31px);line-height:1.15;letter-spacing:-.035em;font-weight:900}
+.lead{max-width:34ch}.fine{font-size:.77rem;color:var(--muted);max-width:45ch}
+.primary,.secondary,.arrow{border:2px solid var(--edge);border-radius:9px;box-shadow:0 4px 0 var(--shadow);min-height:44px;color:var(--ink);font-weight:900;background:#f5a7c4;padding:8px 15px}
+.primary:hover,.secondary:hover,.arrow:hover{background:#ffd1de}.primary:active,.secondary:active,.arrow:active{transform:translateY(3px);box-shadow:0 1px 0 var(--shadow)}
+.secondary,.arrow{background:#f3def5}.actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.art{width:min(100%,320px);height:118px;display:flex;align-items:flex-end;justify-content:center;gap:18px;padding:11px 13px;background:linear-gradient(#d9eff9 0 74%,#c2e5cf 74% 79%,#a7d4b2 79%);border:2px solid var(--edge);border-radius:11px;overflow:hidden}
+.art svg{width:65px;height:83px;max-width:25%}.art .glint{font-size:2rem;color:#a44d7b;align-self:center}
+form{display:grid;justify-items:center;gap:11px;width:100%}label{font-weight:900}input{background:white;color:var(--ink);width:155px;text-align:center;border:2px solid var(--edge);box-shadow:0 3px 0 #7b4e7540;border-radius:8px;min-height:44px;font-weight:900;letter-spacing:.08em}
+.message{min-height:2.3em;font-size:.82rem;color:var(--muted);display:grid;place-items:center;max-width:100%}.message.error{color:#822b57}
+.board{width:min(100%,395px);display:grid;gap:0;overflow:hidden;border:3px solid var(--edge);border-radius:10px;position:relative;touch-action:pan-y}
+.maze{aspect-ratio:1;grid-template-columns:repeat(11,minmax(0,1fr));background:#ffeeef}
+.cell{width:100%;height:100%;position:relative;min-width:0;min-height:0;display:grid;place-items:center}
+.floorA{background:#fce2ed}.floorB{background:#fff1f4}
+.wall{background:repeating-linear-gradient(0deg,#71344f 0 12%,#a15d83 13% 43%,#874268 45% 53%,#a95d86 54% 90%,#71344f 92% 100%);border-right:1px solid #75375066;border-bottom:1px solid #75375066}
+.flower{font-size:clamp(10px,3.5vw,18px);color:#b84f7a;font-weight:900}.target{background:#ffd1e5;box-shadow:inset 0 0 0 2px #ad4f81}.start{background:#dfebda}
+.sprite{width:92%;height:95%;min-width:0;max-height:100%;overflow:visible;filter:drop-shadow(0 2px #703d5850);position:relative;z-index:1}.cell .sprite{position:absolute;inset:2.5% 4%}
+.castleBoard{width:min(100%,366px);aspect-ratio:7/8;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));background:linear-gradient(#c9eafa,#ffefe7 53%,#d4f0df)}
+.castleBoard .cell{border:1px solid #fff4f72b}.castleBoard .cell .sprite{width:79%;left:10.5%}.grass{background:#a9d5af88}
+.obstacle{display:block;width:70%;height:52%;border:2px solid #69585f75;position:absolute;left:15%;top:24%}.rock{background:#a59892;clip-path:polygon(10% 20%,40% 0,83% 12%,100% 53%,84% 100%,18% 94%,0 55%);box-shadow:inset 4px -4px #806f6e}.pond{background:#9cd3f1;border-color:#6e9dc1;border-radius:50%;height:36%;top:33%;box-shadow:inset 0 2px #e2f6ff}.bush{background:#f2c497;border-color:#d9a77d;border-radius:55% 65% 48% 50%;box-shadow:inset -4px -3px #e2aa7e}
+.castle{width:92%;height:92%;position:absolute;z-index:1;filter:drop-shadow(0 2px #68386148)}.castlegoal{background:#ffe3aa88}
+.castleBoard .safe{background:#b6e1bbad}.castleBoard .rest{background:#cce9c8}
+.castleBoard .checkpoint{background:#f3e6b2;box-shadow:inset 0 0 0 2px #a97136}
+.castleBoard .checkpoint.reached{background:#a8ddb9;box-shadow:inset 0 0 0 2px #47865c}
+.star,.flag{position:absolute;font-size:clamp(17px,6vw,27px);line-height:1}
+.flag{font-size:clamp(14px,4vw,20px)}
+.castleBoard .suggested{outline:3px solid #7951a2;outline-offset:-4px;background:#ead0fa}
+.arrow.recommended{background:#e4c4ff;box-shadow:0 4px 0 #77558d,0 0 0 3px #e3c4f8}
+.controls{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,44px);gap:8px;justify-content:center}.arrow{padding:0;min-height:0;font-size:1.35rem}.arrow.up{grid-column:2}.arrow.left{grid-column:1;grid-row:2}.arrow.down{grid-column:2;grid-row:2}.arrow.right{grid-column:3;grid-row:2}
+.stagebar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.pill{background:#fff1ca;border:1px solid #b28753;padding:3px 9px;border-radius:99px;font-size:.76rem;color:#684222}
+.letter{width:min(100%,380px);background:var(--light);border:2px dashed #ab668f;padding:16px;border-radius:12px;text-align:left;white-space:pre-line;overflow-wrap:anywhere}.sign{text-align:right;margin-top:10px;color:var(--deep)}
+footer{margin-top:18px;text-align:center;font-size:.65rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+@media(max-width:380px){body{padding:12px 12px}main{padding:11px}.panel{gap:10px}.board{width:100%}.castleBoard{width:min(100%,295px)}header{font-size:.65rem}.controls{gap:7px}.art{height:106px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
+
+:root{--ink:#352136;--muted:#6c4e65;--edge:#60405b;--deep:#8c346f;--shadow:#6f4b6b}
+body{background:radial-gradient(circle,#c688b176 1px,transparent 1.5px) 0 0/19px 19px,radial-gradient(ellipse at 15% 0,#ffe3bf,transparent 65%),radial-gradient(ellipse at 95% 30%,#e8cafa,transparent 65%),#f8e6ed;padding:24px 14px}
+main{padding:clamp(14px,4vw,25px);background:linear-gradient(175deg,#fffdfa 0%,#fff3f7 55%,#f6eef9);box-shadow:0 0 0 5px #f0a6c5,0 0 0 8px #ead2f3,0 15px 36px #6a375f41}
+.brandtag{font-weight:900;color:#713454}.steps span{width:12px;height:8px}.steps .active{background:#a73977}
+.banner{background:repeating-linear-gradient(0deg,#fff3 0 1px,transparent 1px 6px),linear-gradient(110deg,#f3a9c4,#e7cbf4);box-shadow:0 4px 0 #9c66994a;border-radius:12px}
+.intro-banner{padding:16px 12px}.intro-banner h1{font-size:clamp(25px,6.9vw,38px);text-wrap:balance}.sub{display:inline-block;margin-top:8px;font-size:.63rem;letter-spacing:.23em;color:#663658}.missions{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;font-size:.63rem;letter-spacing:.04em}
+.missions span{border:1px solid #caa7c6;background:#fff8fc;padding:4px 6px;border-radius:6px}
+.art{height:130px;background:radial-gradient(ellipse at 26% 22%,#fff 0 7%,transparent 8%),radial-gradient(ellipse at 82% 30%,#fff 0 8%,transparent 9%),linear-gradient(#dcecf9 0 69%,#f7dfef 69% 73%,#d3ead5 73% 81%,#b4d9b7 81% 100%);box-shadow:inset 0 -6px #a9cdae77}
+.primary{background:linear-gradient(#ffb6cf,#ef91b7)}.secondary{background:linear-gradient(#faf1fe,#ecd8f3)}
+.maze{box-shadow:0 4px 0 #966d9269,inset 0 0 0 1px #eed3e6;background:#f9e5ef}
+.wall{background:repeating-linear-gradient(90deg,transparent 0 47%,#60325139 48% 51%,transparent 52% 100%),repeating-linear-gradient(0deg,#704264 0 12%,#a96590 13% 36%,#955780 37% 45%,#733e62 46% 54%,#b26f99 55% 89%,#c78bb2 90% 94%,#764566 95% 100%)}
+.floorA,.floorB{background-image:radial-gradient(circle at 25% 28%,#c78da745 0 1px,transparent 1.4px),radial-gradient(circle at 70% 65%,#c78da745 0 1px,transparent 1.4px)}.floorA{background-color:#f8dee7}.floorB{background-color:#ffedf2}
+.flower{color:#b14880;text-shadow:0 0 5px #fff}.target{background:#f5bedc;box-shadow:inset 0 0 0 2px #a55990}.maze .suggested{background:#f9d072;outline:2px solid #9b5a35;outline-offset:-2px}
+.castleBoard{box-shadow:0 4px 0 #966d9269;background:radial-gradient(ellipse at 16% 9%,#fff 0 5%,transparent 6%),radial-gradient(ellipse at 88% 12%,#fff 0 5%,transparent 6%),linear-gradient(#bfdaef,#fce6ef 52%,#d1ecd9)}
+.victory{display:grid;gap:2px;background:#fff1c8;border:2px solid #8b5d54;max-width:100%;width:100%;padding:10px 7px;border-radius:10px;color:#6f3a58;box-shadow:0 3px 0 #bc8b7866}
+.victory strong{font-size:1.05rem}.victory span{font-size:.76rem}
+.memory{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;width:min(100%,385px);padding:10px;background:#efdaef;border-radius:12px;border:2px solid var(--edge)}
+.memory-card{aspect-ratio:4/5;border:2px solid var(--edge);border-radius:9px;min-width:0;color:#642849;background:repeating-linear-gradient(45deg,#ffffff2b 0 2px,transparent 3px 9px),linear-gradient(145deg,#f6abc9,#dab4eb);box-shadow:0 4px 0 #825d80;font-size:clamp(22px,8vw,42px);touch-action:manipulation}
+.memory-card.flipped{background:#fff5d9}.memory-card.matched{background:#d0f0dc;color:#385943;opacity:1;box-shadow:0 3px 0 #739580}
+.music-card{display:grid;justify-items:center;gap:8px;background:#f2ddf2;border:2px solid var(--edge);border-radius:12px;width:min(100%,380px);padding:12px 9px}.music-card .eyebrow{margin:0}.music-card audio{width:100%;max-width:345px}.music-card button{font-size:.76rem;min-height:36px}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
+.confetti i{position:absolute;top:-15px;left:var(--x);width:9px;height:12px;background:var(--c);border-radius:2px;animation:fall var(--t) var(--delay) linear both}
+.confetti i:nth-child(3n){border-radius:50%;width:8px;height:8px}
+@keyframes fall{0%{transform:translate(0,-10px) rotate(0);opacity:1}88%{opacity:1}100%{transform:translate(var(--drift),102vh) rotate(610deg);opacity:0}}
+@media(max-width:370px){.memory{gap:5px;padding:6px}.missions{font-size:.58rem}.art{height:113px}.actions{gap:8px}.primary,.secondary{padding-inline:9px}}
+@media(prefers-reduced-motion:reduce){.confetti{display:none}}
+.intro-tagline{font-size:clamp(.86rem,4vw,1.02rem);margin-top:9px;line-height:1.35;color:#683556}
+.answer-area{position:relative;width:min(100%,400px);height:110px;display:flex;align-items:flex-start;padding-top:4px;margin-top:-2px}
+.answer-area button{width:calc(50% - 6px);font-size:clamp(.78rem,3.7vw,1rem);min-height:45px;padding-inline:5px}
+.answer-area .evasive{position:absolute;top:4px;right:0;bottom:auto;left:auto;user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent;z-index:1}.audio-link{font-size:.76rem;color:#713454;text-underline-offset:.2em}
+.evasive[data-spot="1"]{top:auto;bottom:4px;left:0;right:auto}.evasive[data-spot="2"]{top:auto;bottom:4px;right:0;left:auto}
+.answer-message{min-height:1.25em;line-height:1.2;margin-top:-12px}
+@media(max-width:520px){body{padding:14px 13px;place-items:start center}.answer-area{height:105px}.panel{gap:12px}main{margin:0 auto}footer{margin-top:13px}}
+
+:root{--ink:#322642;--muted:#66516e;--edge:#42344e;--deep:#873862;--shadow:#68456c;--mint:#afd6be;--gold:#f8d594}
+body{padding:18px 15px 23px;background:radial-gradient(circle at 25% 10%,#fbccdc90,transparent 48%),radial-gradient(circle at 85% 75%,#d4c3ee88,transparent 58%),radial-gradient(circle,#9a6f9f46 1px,transparent 1.25px) 0 0/18px 18px,#f8e7eb}
+main{width:min(100%,551px);padding:clamp(13px,3.5vw,22px);background:#fff7ee;border:3px solid #44334f;border-radius:17px;box-shadow:0 0 0 4px #ebb4d1,0 9px 0 4px #9c739694,0 18px 34px #55395a35}
+header{background:#493858;color:#fff1e9;margin:0 0 12px;padding:8px 9px;border:2px solid #42344e;border-radius:7px;letter-spacing:.07em;font-size:.7rem;gap:5px}
+.brandtag{color:#ffebd9;white-space:nowrap}.brandtag .heart{color:#ff9cc4;margin-right:3px}.screen-status{display:flex;align-items:center;gap:8px;white-space:nowrap}
+#cartucho{font-size:.62rem;color:#f8ceaf}.steps{gap:3px}.steps span{width:8px;height:8px;border-radius:1px;background:#fff2;border:1px solid #d1afd0}.steps .active{background:#fcbdc5;border-color:#fcbdc5}.steps .done{background:#a9d3b6;border-color:#a9d3b6}
+.banner{border:2px solid #55415b;border-radius:8px;background:linear-gradient(100deg,#ffc5d5,#e8c7f0 72%,#e0d2f7);padding:10px 9px;box-shadow:3px 3px 0 #ccb1cd}
+.banner .eyebrow{font-size:.68rem;color:#693c60}.banner h2{font-size:clamp(24px,6vw,34px)}
+.intro-banner{background:linear-gradient(102deg,#ffd5d8,#eed2ec);padding:12px 10px}.intro-banner h1{font-size:clamp(24px,6.6vw,40px);line-height:1.04;text-shadow:2px 2px #fff3}
+.intro-tagline{color:#6a405d;margin-top:8px;font-weight:700}.panel{gap:11px}
+.landscape{height:clamp(120px,32vw,170px);width:100%;position:relative;isolation:isolate;gap:15px;border:2px solid #44334f;border-radius:8px;box-shadow:inset 0 0 0 3px #543b6528,0 3px 0 #a589aa}
+.landscape .land{position:absolute;inset:0;width:100%;height:100%;max-width:none;z-index:-1}.landscape svg:not(.land){height:64%;width:17%;max-width:68px;filter:drop-shadow(2px 2px #694b7066)}.landscape .glint{align-self:flex-end;margin-bottom:27px;color:#933d79;filter:drop-shadow(1px 1px #fff7)}
+.land-label{position:absolute;top:6px;left:7px;font-size:.63rem;letter-spacing:.08em;background:#493858e8;color:#fff0dc;padding:2px 6px;border-radius:3px}.lead{color:#4d3854}.missions span{background:#fbdfeb;border-radius:4px;border-color:#ac819f;color:#63435e}
+.answer-area{position:relative;width:min(100%,420px);height:174px;padding:6px 5px;isolation:isolate;background:repeating-linear-gradient(0deg,#f4dce88a 0 1px,transparent 1px 18px),#fff0ef;border:1px dashed #c597ba;border-radius:9px}
+.answer-area button{width:calc(50% - 11px);min-height:45px;z-index:2;font-size:clamp(.77rem,3.7vw,1rem)}.arena-grid{position:absolute;top:45%;left:0;right:0;text-align:center;color:#ae7ba2;letter-spacing:.4em;opacity:.42;pointer-events:none}
+.answer-area .evasive{position:absolute;inset:auto 5px auto auto;top:6px;touch-action:none;background:linear-gradient(#faf0fa,#e9d9f3)}
+.answer-area .evasive[data-spot="1"]{top:calc(50% - 22px);left:5px;right:auto;bottom:auto}
+.answer-area .evasive[data-spot="2"]{top:calc(50% - 22px);right:5px;bottom:auto;left:auto}
+.answer-area .evasive[data-spot="3"]{top:auto;bottom:6px;left:5px;right:auto}
+.answer-area .evasive[data-spot="4"]{top:auto;bottom:6px;right:5px;left:auto}
+.answer-message{min-height:1em;margin-top:-4px}.primary,.secondary,.arrow{border-radius:6px;box-shadow:0 4px 0 #634763}.primary{background:linear-gradient(#ffb8ce,#f49cbc)}.secondary{background:linear-gradient(#fff7fb,#e9d9f1)}
+.board{max-width:400px;border:3px solid #4d3f5c;border-radius:6px;outline:3px solid #ead5ea;box-shadow:0 5px 0 2px #ae8bac}
+.maze .wall{background:repeating-linear-gradient(0deg,#604663 0 12%,#997099 14% 38%,#b18ab0 39% 48%,#785278 50% 53%,#8e6590 56% 88%,#b38eaf 89% 95%,#624766 96% 100%);border-right:1px solid #5f46677d;border-bottom:1px solid #5f46677d}
+.maze .floorA{background-color:#f7e4bd}.maze .floorB{background-color:#f0d6b1}.maze .start{background:#bfdbb1}.maze .target{background:#f2bed8;box-shadow:inset 0 0 0 2px #b26590}.maze .flower{color:#9d3269;text-shadow:1px 0 #fff}
+.castleBoard{background:radial-gradient(ellipse at 19% 7%,#f8f6fe 0 6%,transparent 6.8%),radial-gradient(ellipse at 91% 13%,#f8f6fe 0 5%,transparent 5.8%),linear-gradient(#c6d8ed,#f6dfea 48%,#c5ddc4)}
+.castleBoard .grass{background:#a4c499a0}.castleBoard .safe{background:#a5d3a4b8}.castleBoard .rest{background:#cde2b7}.castleBoard .castlegoal{background:#ffe3aa}
+.controls{padding:7px;background:#ead9eb;border:1px solid #c7a9cf;border-radius:8px;gap:6px;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(2,43px)}
+.arrow{background:linear-gradient(#fff0fa,#e5cee7);font-weight:900}.arrow.up{background:linear-gradient(#f2f9eb,#cce4cd)}.arrow.recommended{background:#fbd197;outline:2px solid #845879;outline-offset:2px}
+.stagebar .pill{border-radius:4px;background:#fbecd4;border-color:#b88c6e;color:#634551}.memory{background:#eee0f0;border-radius:7px}.memory-card{border-radius:7px;background:repeating-linear-gradient(45deg,#fff5 0 2px,transparent 3px 9px),linear-gradient(145deg,#f4b4cf,#c9b2eb)}
+.memory-card.flipped{background:#fff1c8}.memory-card.matched{background:#ccebd2}.music-card{background:#f1def2}
+@media(max-width:380px){body{padding:10px 11px 17px}main{padding:10px}.screen-status{gap:5px}.steps{gap:2px}.steps span{width:6px;height:7px}header{padding:6px;font-size:.61rem}.brandtag .heart{font-size:.9rem}#cartucho{font-size:.59rem}.land-label{font-size:.55rem}.intro-banner h1{font-size:clamp(22px,7.2vw,31px)}}
+.song-feature{margin:0 auto;width:min(100%,410px);background:#f4dfef}
+.song-info{font-size:.82rem;color:#5e405a;max-width:34ch}
+.infinity-player{width:100%;aspect-ratio:1;border:2px solid #483456;border-radius:8px;overflow:hidden;background:#1d2136}
+.infinity-player iframe{display:block;width:100%;height:100%;border:0}
+.music-alternativa{width:min(100%,410px);margin-top:2px;font-size:.86rem}.music-alternativa summary{cursor:pointer;color:#644063;margin-bottom:9px}
+</style>
+</head>
+<body>
+<main>
+<header><span class="brandtag"><span class="heart" aria-hidden="true">♥</span> EL CAMINO HASTA TI</span><span class="screen-status"><span id="cartucho">Portada</span><span class="steps" id="pasos" aria-label="Progreso"></span></span></header>
+<section class="panel" id="inicio">
+ <div class="banner intro-banner"><h1>Hola, ¿quieres jugar un juego?</h1><p class="intro-tagline">Un pequeño juego hecho con amor</p></div>
+ <div class="art landscape" aria-hidden="true">
+  <svg class="land" viewBox="0 0 128 46" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+   <defs><linearGradient id="cielo" x2="0" y2="1"><stop stop-color="#8877bf"/><stop offset=".6" stop-color="#efb5d4"/><stop offset="1" stop-color="#f9ccad"/></linearGradient></defs>
+   <path fill="url(#cielo)" d="M0 0h128v46H0z"/>
+   <path fill="#f9d7a5" d="M92 6h11v2h3v10h-3v2H92v-2h-3V8h3z"/>
+   <path fill="#ffe7bd" d="M94 7h8v2h3v3H91V9h3z"/>
+   <path fill="#fce8f6" d="M9 7h7v2h3v2h7v2H5v-2h4zm34 5h7v2h6v2H37v-2h6zm70-8h6v2h6v2h-16V6h4z"/>
+   <path fill="#ffe9be" d="M33 5h2v2h-2zm40 1h2v2h-2zm7 5h1v1h-1zm39 4h2v2h-2z"/>
+   <path fill="#ba8ab5" d="M0 26h7v-3h8v-4h9v3h8v4h8v-3h9v-4h6v-3h9v3h10v5h9v-2h10v-4h11v2h9v3h9v3h6v20H0z"/>
+   <path fill="#8c79a5" d="M0 29h13v-3h8v2h13v3h15v-4h13v-3h10v3h14v3h17v-4h13v-2h12v22H0z"/>
+   <path fill="#855680" d="M90 24h4v-7h2v2h2v-2h2v6h5v-8h2v2h2v-2h2v9h4v9H90z"/>
+   <path fill="#f6d190" d="M96 22h2v3h-2zm10-1h2v3h-2zm-5 7h3v5h-3z"/>
+   <path fill="#638d7e" d="M0 34h14v-2h24v2h22v-2h22v2h13v-1h33v13H0z"/>
+   <path fill="#9bc7a1" d="M0 38h31v-1h24v1h29v-1h21v1h23v8H0z"/>
+   <path fill="#eac18d" d="M46 43h35v-1h9v-2h12v-2h7v2h-5v2H95v2h-7v2H40v-2z"/>
+   <path fill="#edb4cc" d="M14 41h2v2h-2zm5 2h2v2h-2zm94-3h2v2h-2zm6 3h2v2h-2z"/>
+  </svg>
+  <span class="land-label">✦ VALLE DE LOS RECUERDOS</span>
+  <svg id="inicio-el"></svg><span class="glint">♥</span><svg id="inicio-ella"></svg>
+ </div>
+ <p class="lead">Dos personas, un castillo y un montón de vueltas antes de encontrarse.</p>
+ <div class="missions" aria-label="Tres minijuegos"><span>01 / LABERINTO</span><span>02 / CASTILLO</span><span>03 / PAREJAS</span></div>
+ <div id="zona-respuestas" class="answer-area"><span class="arena-grid" aria-hidden="true">✦ &nbsp; + &nbsp; ✧</span><button class="primary" id="empezar">Sí, quiero</button><button class="secondary evasive" id="aun-no" data-spot="0">No me interesa</button></div>
+ <p id="pausa-inicio" class="message answer-message" aria-live="polite"></p>
+ <p class="fine">Se puede jugar con las flechas del teclado o con los botones en el celular.</p>
+</section>
+<section class="panel" id="pregunta" hidden>
+ <div class="banner"><span class="eyebrow">Antes de entrar</span><h2>La prueba de fuego</h2></div>
+ <p class="lead" id="pregunta-texto"></p>
+ <form id="form-fecha"><label for="fecha">Escribe la fecha</label><input id="fecha" placeholder="DD/MM" maxlength="5" inputmode="numeric" autocomplete="off" required><button class="primary" type="submit">Enviar respuesta</button></form>
+ <p id="ayuda-fecha" class="fine"></p><p id="error-fecha" class="message error" aria-live="polite"></p>
+</section>
+<section class="panel" id="nivel1" hidden>
+ <div class="banner"><span class="eyebrow">Capítulo 01</span><h2>El laberinto</h2></div>
+ <p class="lead">Busca al otro personaje y recoge flores en los desvíos. No tienes que encontrarlas todas.</p>
+ <div class="stagebar"><span class="pill" id="flores">Flores: 0</span><span class="pill" id="pasos-mapa">Pasos: 0</span></div>
+ <div id="laberinto" class="board maze" aria-hidden="true"></div>
+ <div id="controles1" class="controls" aria-label="Controles del laberinto"></div>
+ <p class="message" id="estado1" aria-live="polite"></p>
+ <div class="victory" id="victoria1" role="status" hidden><strong>¡Felicidades, has ganado!</strong><span>Encontraste el camino que los une. ✿</span></div>
+ <div class="actions"><button class="secondary" id="pista1">Pista</button><button class="secondary" id="reiniciar1">Reiniciar nivel</button><button class="primary" id="ir2" hidden>Ir al castillo ▶</button></div>
+</section>
+<section class="panel" id="nivel2" hidden>
+ <div class="banner"><span class="eyebrow">Capítulo 02</span><h2>El camino al castillo</h2></div>
+ <p class="lead">Empieza subiendo por el sendero verde. Recoge estrellas si quieres.</p>
+ <div class="stagebar"><span class="pill" id="intentos">Intentos: 1</span><span class="pill" id="estrellas">Estrellas: 0/3</span><span class="pill" id="bandera-estado">Bandera sin activar</span></div>
+ <div id="castillo" class="board castleBoard" aria-hidden="true"></div>
+ <div id="controles2" class="controls" aria-label="Controles del castillo"></div>
+ <p class="message" id="estado2" aria-live="polite"></p>
+ <div class="victory" id="victoria2" role="status" hidden><strong>¡Felicidades, has ganado!</strong><span>El castillo está a salvo. Falta un último juego. ★</span></div>
+ <div class="actions"><button class="secondary" id="pista2">Dame una pista</button><button class="secondary" id="reiniciar2">Reiniciar nivel</button><button class="primary" id="ir3" hidden>Jugar a las parejas ▶</button></div>
+</section>
+<section class="panel" id="nivel3" hidden>
+ <div class="banner"><span class="eyebrow">Capítulo 03</span><h2>Parejas de recuerdos</h2></div>
+ <p class="lead">Voltea dos cartas. Encuentra las cuatro parejas para abrir la sorpresa.</p>
+ <div class="stagebar"><span class="pill" id="parejas">Parejas: 0/4</span><span class="pill" id="jugadas">Jugadas: 0</span></div>
+ <div id="memoria" class="memory" aria-label="Cartas del juego"></div>
+ <p class="message" id="estado3" aria-live="polite"></p>
+ <div class="victory" id="victoria3" role="status" hidden><strong>¡Felicidades, has ganado!</strong><span>Juntaste todos los recuerdos. Ahora sí: abre la sorpresa. ♥</span></div>
+ <div class="actions"><button class="secondary" id="reiniciar3">Mezclar de nuevo</button><button class="primary" id="ir-final" hidden>Abrir sorpresa ♥</button></div>
+</section>
+<section class="panel" id="final" hidden>
+ <div class="banner"><span class="eyebrow">Llegaste</span><h2>Al fin, tú y yo</h2></div>
+ <div class="art" aria-hidden="true"><svg id="final-el"></svg><span class="glint">♥</span><svg id="final-ella"></svg></div>
+ <p id="dedicatoria" class="lead"></p>
+ <div class="actions"><button class="primary" id="carta" aria-controls="carta-panel" aria-expanded="false">Leer la cartica</button></div>
+ <div class="music-card song-feature">
+  <span class="eyebrow">La canción de la sorpresa</span>
+  <strong>♫ Infinity · Jaymes Young</strong>
+  <p class="song-info">El fragmento incluye la traducción al español dentro del video.</p>
+  <div id="infinity-player" class="infinity-player" aria-label="Video de Infinity subtitulado en español" hidden></div>
+  <div class="actions"><button class="primary" id="ver-infinity" type="button" aria-controls="infinity-player">Ver con subtítulos</button><button class="secondary" id="cerrar-infinity" type="button" hidden>Cerrar video</button></div>
+  <p class="fine">Si el video arranca en silencio, toca ▶ y activa su bocina.</p>
+  <a class="audio-link" href="https://www.tiktok.com/@lovelylyrlcs/video/7526766854803639557" target="_blank" rel="noopener noreferrer">Abrir el video subtitulado en TikTok</a>
+ </div>
+ <details class="music-alternativa"><summary>Escuchar la pieza de piano</summary><div class="music-card"><span class="eyebrow">Melodía alternativa</span><strong>♪ Donde estás tú</strong><audio id="melodia" controls preload="metadata" aria-label="Melodía original Hasta encontrarte" src="./donde-estas-tu.mp3"></audio><div class="actions"><button class="primary" id="tocar-musica">▶ Reproducir canción</button><button class="secondary" id="repetir-musica">Volver al inicio</button></div><a class="audio-link" href="./donde-estas-tu.mp3" target="_blank" rel="noopener">Abrir solo la canción de piano</a></div></details>
+ <div class="letter" id="carta-panel" hidden><p id="carta-texto"></p><p class="sign" id="firma"></p></div>
+ <p class="message" id="estado-musica" aria-live="polite"></p>
+ <button class="secondary" id="repetir">Volver a empezar</button>
+</section>
+<footer>El camino hasta ti · Edición arcade</footer>
+</main>
+<div id="confeti" class="confetti" aria-hidden="true"></div>
+<script>
+'use strict';
+// PERSONALIZA AQUÍ. La fecha abre el juego, pero no protege información privada.
+const REGALO={
+ pregunta:'¿Qué fecha abre esta aventura?',
+ fecha:'28/12',
+ pista:'Pista: es el 28 de diciembre.',
+ dedicatoria:'Para ti, que haces que hasta perderme valga la pena.',
+ carta:'Me gusta encontrarte en las cosas pequeñas: en una risa, en una canción y en los planes que todavía nos quedan por hacer. Gracias por recorrer este camino conmigo.',
+ firma:'Con todo mi cariño ♡'
+};
+const $=i=>document.getElementById(i), STAGES=['inicio','pregunta','nivel1','nivel2','nivel3','final'];
+const MIRROR=[
+ '..hhhhhh..','.hhhhhhhh.','.hhhswhh..','.hsssssh..','.hsssss...','..ssss....',
+ '.hhdpdh...','.hpppph...','.dhpphd...','..dddd....','..d..d....','..k..k....'
+];
+const GLASSES=[
+ '..hhhhhh..','.hhhhhhhh.','.hhhhhsh..','.sgggggs..','.sgsgsgs..','..sssss...','...sss....',
+ '..dppd....','.sdppds...','.sdppds...','..dddd....','..d..d....','..k..k....'
+];
+const PALETTE={h:'#352437',s:'#f1b68f',w:'#f5cc80',g:'#201c34',d:'#53416d',p:'#e6a6cb',k:'#32283f'};
+function pixels(lines,wide){
+ return lines.map((row,y)=>Array.from(row,(p,x)=>p==='.'?'':'<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+PALETTE[p]+'"/>').join('')).join('');
+}
+function sprite(lines){return '<svg class="sprite" viewBox="0 0 10 13" shape-rendering="crispEdges" aria-hidden="true">'+pixels(lines)+'</svg>'}
+function putSprite(id,lines){const el=$(id);el.setAttribute('viewBox','0 0 10 13');el.setAttribute('shape-rendering','crispEdges');el.innerHTML=pixels(lines)}
+for(const id of ['inicio-el','final-el'])putSprite(id,GLASSES);
+for(const id of ['inicio-ella','final-ella'])putSprite(id,MIRROR);
+$('pregunta-texto').textContent=REGALO.pregunta;
+$('ayuda-fecha').textContent=REGALO.pista;
+$('dedicatoria').textContent=REGALO.dedicatoria;
+$('carta-texto').textContent=REGALO.carta;
+$('firma').textContent=REGALO.firma;
+function normalizarFecha(input){
+ const v=String(input).trim();const m=v.match(/^(\d{1,2})\/(\d{1,2})$/)||v.match(/^(\d{2})(\d{2})$/);
+ if(!m)return '';
+ const d=Number(m[1]), mes=Number(m[2]);
+ if(mes<1||mes>12||d<1||d>new Date(2024,mes,0).getDate())return '';
+ return String(d).padStart(2,'0')+'/'+String(mes).padStart(2,'0');
+}
+const MAPA=[[0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0], [0, 1, 0, 1, 1, 1, 1, 1, 0, 1, 0], [0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0], [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0], [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0], [1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 0], [0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0], [0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0], [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0], [0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]];
+const FLOWERS=new Set(["4,1", "4,5", "6,10", "6,8", "10,10"]);
+const MAZE_START={r:0,c:0}, MAZE_GOAL={r:10,c:4};
+const CASTLE_START={r:7,c:3}, CASTLE_GOAL={r:0,c:3};
+const STEPS={up:[-1,0],down:[1,0],left:[0,-1],right:[0,1]};
+const KEY={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};
+const CHECKPOINT={r:4,c:3};
+const STARS=new Set(['6,3','3,4','0,5']);
+// Las dos primeras filas del sendero son seguras. Arriba, las filas móviles avanzan cada dos pasos.
+const LANES={
+ 1:{kind:'pond',base:[0,5],velocity:-1},
+ 2:{kind:'bush',base:[1,5],velocity:1},
+ 3:{kind:'rock',base:[0,3,6],velocity:0}
+};
+function obstacle(r,c,t){
+ const a=LANES[r];const fase=Math.floor(t/2);
+ return a&&a.base.some(i=>((i+fase*a.velocity)%7+7)%7===c)?a.kind:'';
+}
+function pasoSeguro(r,c,t){
+ return r>=0&&r<8&&c>=0&&c<7&&!obstacle(r,c,t)&&!obstacle(r,c,(t+1)%14);
+}
+function directionHint(r,c,t){
+ const v=[[r,c,t,'']],seen=new Set([r+','+c+','+t]);
+ for(let i=0;i<v.length;i++){
+  const [y,x,p,first]=v[i];if(y===CASTLE_GOAL.r&&x===CASTLE_GOAL.c)return first;
+  for(const dir of ['up','right','left','down']){
+   const [dr,dc]=STEPS[dir],ry=y+dr,cx=x+dc,nt=(p+1)%14,key=ry+','+cx+','+nt;
+   if(!seen.has(key)&&pasoSeguro(ry,cx,p)){seen.add(key);v.push([ry,cx,nt,first||dir])}
+  }
+ }
+ return '';
+}
+let screen='inicio', maze, castle, memory, memoryTimer=null, confettiTimer=null;
+const same=(a,b)=>a.r===b.r&&a.c===b.c;
+function resetMaze(){
+ maze={...MAZE_START,done:false,steps:0,flowers:new Set(),hint:null};
+ $('ir2').hidden=true;$('victoria1').hidden=true;$('pista1').hidden=false;
+ $('estado1').textContent='Escoge un camino o toca Pista si te pierdes.';drawMaze();
+}
+function mazeHint(){
+ const q=[[maze.r,maze.c,null]],seen=new Set([maze.r+','+maze.c]);
+ for(let i=0;i<q.length;i++){
+  const [r,c,first]=q[i];if(same({r,c},MAZE_GOAL))return first;
+  for(const dir of ['up','right','down','left']){
+   const [dr,dc]=STEPS[dir],nr=r+dr,nc=c+dc,k=nr+','+nc;
+   if(MAPA[nr]?.[nc]===0&&!seen.has(k)){seen.add(k);q.push([nr,nc,first||{r:nr,c:nc,dir}])}
+  }
+ }
+ return null;
+}
+function resetCastle(){
+ castle={...CASTLE_START,turn:0,tries:1,done:false,checkpoint:false,stars:new Set(),hint:''};
+ $('ir3').hidden=true;$('victoria2').hidden=true;$('pista2').hidden=false;
+ $('estado2').textContent='Prueba ↑ ↑ ↑ para llegar a la bandera verde.';drawCastle();
+}
+function show(id){
+ screen=id;for(const s of STAGES)$(s).hidden=s!==id;
+ const i=STAGES.indexOf(id);document.body.dataset.stage=id;$('cartucho').textContent=['Portada','Acceso','Nivel 01','Nivel 02','Nivel 03','Final'][i];$('pasos').innerHTML=STAGES.map((_,n)=>'<span aria-hidden="true" class="'+(n===i?'active':n<i?'done':'')+'"></span>').join('');
+ $('pasos').setAttribute('aria-label','Etapa '+(i+1)+' de '+STAGES.length);
+ const first=$(id).querySelector('h1,h2');first.tabIndex=-1;first.focus({preventScroll:true});
+ window.scrollTo({top:0,behavior:'auto'});
+}
+function drawMaze(){
+ $('laberinto').innerHTML=MAPA.map((row,r)=>row.map((w,c)=>{
+  const at={r,c},player=same(maze,at),goal=same(MAZE_GOAL,at),k=r+','+c;
+  const floor=w?'wall':goal?'target':same(MAZE_START,at)?'start':(r+c)%2?'floorA':'floorB';
+  const item=player?sprite(GLASSES):goal?sprite(MIRROR):FLOWERS.has(k)&&!maze.flowers.has(k)?'<span class="flower">✿</span>':'';
+  return '<span class="cell '+floor+(maze.hint&&same(maze.hint,at)?' suggested':'')+'">'+item+'</span>';
+ }).join('')).join('');
+ $('flores').textContent='Flores: '+maze.flowers.size;
+ $('pasos-mapa').textContent='Pasos: '+maze.steps;
+}
+function drawCastle(){
+ let t='';
+ for(let r=0;r<8;r++)for(let c=0;c<7;c++){
+  const at={r,c},goal=same(CASTLE_GOAL,at),player=same(castle,at),obj=obstacle(r,c,castle.turn),flag=same(CHECKPOINT,at),key=r+','+c;
+  const step=STEPS[castle.hint], suggested=step&&r===castle.r+step[0]&&c===castle.c+step[1];
+  const item=player?sprite(GLASSES):goal?'<svg class="castle" viewBox="0 0 22 22" shape-rendering="crispEdges" aria-hidden="true"><path fill="#74496f" d="M1 6h2V3h3v3h2V3h2v5h2V3h2v3h2V3h3v3h2v15H1z"/><path fill="#b579b7" d="M2 8h7v2h4V8h7v12H2z"/><path fill="#ce94ca" d="M3 7h4v12H3zm12 0h4v12h-4z"/><path fill="#ffe2a3" d="M4 10h2v3H4zm12 0h2v3h-2z"/><path fill="#5c3458" d="M9 15h4v5H9zm1-1h2v1h-2z"/><path fill="#f5a3ba" d="M10 1h5v2h-3v6h-2z"/></svg>':flag?'<span class="flag">🚩</span>':obj?'<span class="obstacle '+obj+'"></span>':STARS.has(key)&&!castle.stars.has(key)?'<span class="star">⭐</span>':'';
+  const tile=goal?'castlegoal':flag?'checkpoint'+(castle.checkpoint?' reached':''):r===4?'rest':r>4&&c===3?'safe':r===7?'grass':'';
+  t+='<span class="cell '+tile+(suggested?' suggested':'')+'">'+item+'</span>';
+ }
+ $('castillo').innerHTML=t;$('intentos').textContent='Intentos: '+castle.tries;
+ $('estrellas').textContent='Estrellas: '+castle.stars.size+'/'+STARS.size;
+ $('bandera-estado').textContent=castle.checkpoint?'Bandera activada':'Bandera sin activar';
+ $('controles2').querySelectorAll('[data-dir]').forEach(b=>b.classList.toggle('recommended',b.dataset.dir===castle.hint));
+}
+function move(dir){
+ const p=STEPS[dir];if(!p)return;
+ const [dr,dc]=p;
+ if(screen==='nivel1'&&!maze.done){
+  const r=maze.r+dr,c=maze.c+dc;
+  if(MAPA[r]?.[c]!==0){$('estado1').textContent='Hay una pared. Prueba otra dirección.';return}
+  Object.assign(maze,{r,c,steps:maze.steps+1,hint:null});
+  const k=r+','+c;const flower=FLOWERS.has(k)&&!maze.flowers.has(k);if(flower)maze.flowers.add(k);
+  if(same(maze,MAZE_GOAL)){
+   maze.done=true;$('pista1').hidden=true;celebrate('victoria1','ir2');$('estado1').textContent='¡Se encontraron!';
+  }else $('estado1').textContent=flower?'Encontraste una flor.':'Sigue buscando el camino.';
+  drawMaze();
+ }
+ if(screen==='nivel2'&&!castle.done){
+  const r=castle.r+dr,c=castle.c+dc,t=(castle.turn+1)%14;
+  if(r<0||r>7||c<0||c>6)return;
+  castle.hint='';
+  if(!pasoSeguro(r,c,castle.turn)){
+   Object.assign(castle,castle.checkpoint?CHECKPOINT:CASTLE_START,{turn:0,tries:castle.tries+1});
+   $('estado2').textContent=castle.checkpoint?'¡Tranqui! Volviste a la bandera. Tus estrellas siguen contigo.':'¡Casi! Prueba subir por el sendero verde.';
+  }else{
+   Object.assign(castle,{r,c,turn:t});
+   const k=r+','+c;const star=STARS.has(k)&&!castle.stars.has(k);if(star)castle.stars.add(k);
+   if(same(castle,CHECKPOINT)&&!castle.checkpoint){
+    castle.checkpoint=true;$('estado2').textContent='¡Bandera activada! Si chocas, vuelves aquí. Rodea la roca por un lado.';
+   }else if(same(castle,CASTLE_GOAL)){
+    castle.done=true;$('pista2').hidden=true;celebrate('victoria2','ir3');
+    $('estado2').textContent='Recogiste '+castle.stars.size+' de '+STARS.size+' estrellas.';;
+   }else $('estado2').textContent=star?'¡Encontraste una estrella!':'Las rocas, los charcos y los arbustos se pueden rodear.';
+  }
+  drawCastle();
+ }
+}
+function controls(id){
+ const labels={up:['↑','Arriba'],left:['←','Izquierda'],down:['↓','Abajo'],right:['→','Derecha']};
+ $(id).innerHTML=Object.entries(labels).map(([k,[a,b]])=>'<button class="arrow '+k+'" data-dir="'+k+'" type="button" aria-label="'+b+'">'+a+'</button>').join('');
+ $(id).addEventListener('click',e=>{const b=e.target.closest('[data-dir]');if(b)move(b.dataset.dir)});
+}
+controls('controles1');controls('controles2');
+document.addEventListener('keydown',e=>{
+ if(!['nivel1','nivel2'].includes(screen)||e.altKey||e.ctrlKey||e.metaKey)return;
+ const k=KEY[e.key.length===1?e.key.toLowerCase():e.key];if(k){e.preventDefault();if(!e.repeat)move(k)}
+});
+$('empezar').addEventListener('click',()=>{show('pregunta');$('fecha').focus()});
+const evasive=$('aun-no');
+const zona=$('zona-respuestas');
+const bromas=['¡Ese botón se escapó!','¡Plof! Ahora está del otro lado.','Ni el castillo lo puede atrapar ♡'];
+let intentosNo=0, ultimoSalto=-Infinity;
+const NO_SLOTS=[['right',0],['left',1],['right',1],['left',2],['right',2]];
+function elegirSalto(rect,button,x,y,spot){
+ const row=Math.max(56,(rect.height-12-button.height)/2);
+ const slots=NO_SLOTS.map(([side,tier],i)=>{
+  const l=side==='left'?rect.left+5:rect.right-button.width-5, top=rect.top+6+row*tier;
+  return {i,safe:x<l-14||x>l+button.width+14||y<top-14||y>top+button.height+14,distance:Math.hypot(l+button.width/2-x,top+button.height/2-y)};
+ });
+ const options=slots.filter(v=>v.i!==spot).sort((a,b)=>Number(b.safe)-Number(a.safe)||b.distance-a.distance);
+ return options[0].i;
+}
+function esquivar(e){
+ if(screen!=='inicio')return;
+ const t=performance.now();if(t-ultimoSalto<85)return;
+ const rect=zona.getBoundingClientRect(),button=evasive.getBoundingClientRect();
+ const x=Number.isFinite(e.clientX)?e.clientX:button.left+button.width/2;
+ const y=Number.isFinite(e.clientY)?e.clientY:button.top+button.height/2;
+ evasive.dataset.spot=String(elegirSalto(rect,button,x,y,Number(evasive.dataset.spot)));
+ ultimoSalto=t;$('pausa-inicio').textContent=bromas[intentosNo++%bromas.length];
+ if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&typeof evasive.animate==='function'){
+  evasive.animate([{scale:'.76',rotate:'-6deg',opacity:.68},{scale:'1.05',rotate:'2deg',opacity:1,offset:.7},{scale:'1',rotate:'0deg',opacity:1}],{duration:230,easing:'ease-out'});
+ }
+}
+zona.addEventListener('pointermove',e=>{
+ if(e.pointerType!=='mouse')return;
+ const b=evasive.getBoundingClientRect();
+ if(e.clientX>=b.left-16&&e.clientX<=b.right+16&&e.clientY>=b.top-16&&e.clientY<=b.bottom+16)esquivar(e);
+});
+evasive.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')esquivar(e)});
+evasive.addEventListener('pointerdown',e=>{e.preventDefault();esquivar(e)});
+evasive.addEventListener('touchstart',e=>{
+ e.preventDefault();const contact=e.changedTouches[0];if(contact)esquivar(contact);
+},{passive:false});
+evasive.addEventListener('click',e=>{
+ if(e.detail===0){$('pausa-inicio').textContent='Todo bien. Si cambias de idea, el juego sigue aquí.';return}
+ e.preventDefault();esquivar(e);
+});
+$('fecha').addEventListener('input',e=>{const n=e.target.value.replace(/[^0-9]/g,'').slice(0,4);e.target.value=n.length>2?n.slice(0,2)+'/'+n.slice(2):n;$('error-fecha').textContent=''});
+$('form-fecha').addEventListener('submit',e=>{
+ e.preventDefault();
+ if(!normalizarFecha($('fecha').value)||normalizarFecha($('fecha').value)!==normalizarFecha(REGALO.fecha)){
+  $('error-fecha').textContent='Esa no es. Prueba de nuevo en formato DD/MM.';$('fecha').focus();return;
+ }
+ resetMaze();show('nivel1');
+});
+$('reiniciar1').addEventListener('click',resetMaze);$('reiniciar2').addEventListener('click',resetCastle);
+$('pista1').addEventListener('click',()=>{
+ if(!maze||maze.done)return;maze.hint=mazeHint();drawMaze();
+ const dirs={up:'↑ Arriba',down:'↓ Abajo',left:'← Izquierda',right:'→ Derecha'};
+ $('estado1').textContent=maze.hint?'Prueba '+dirs[maze.hint.dir]+'. Te marqué el siguiente paso.':'Ya estás en la meta.';
+});
+$('pista2').addEventListener('click',()=>{
+ if(!castle||castle.done)return;
+ castle.hint=directionHint(castle.r,castle.c,castle.turn);
+ const label={up:'↑ Arriba',down:'↓ Abajo',left:'← Izquierda',right:'→ Derecha'};
+ $('estado2').textContent=castle.hint?'Prueba: '+label[castle.hint]+'. Te marqué la casilla.':'No encontré un paso seguro. Reinicia el nivel para volver al sendero.';
+ drawCastle();
+});
+$('ir2').addEventListener('click',()=>{if(maze?.done){resetCastle();show('nivel2')}});
+$('ir3').addEventListener('click',()=>{if(castle?.done){resetMemory();show('nivel3')}});
+$('ir-final').addEventListener('click',()=>{if(memory?.done){show('final');verInfinity()}});
+$('carta').addEventListener('click',()=>{const x=$('carta-panel');x.hidden=!x.hidden;$('carta').setAttribute('aria-expanded',String(!x.hidden));$('carta').textContent=x.hidden?'Leer la cartica':'Cerrar la cartica'});
+function celebrate(panel,next){
+ $(panel).hidden=false;$(next).hidden=false;
+ $(next).focus({preventScroll:true});
+ $(panel).scrollIntoView({block:'nearest',behavior:'auto'});
+ const conf=$('confeti');
+ clearTimeout(confettiTimer);
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(reduced)return;
+ const colors=['#cf4b86','#fab2cb','#ffd16b','#9972d8','#6ca990','#fff2ad'];
+ conf.innerHTML=Array.from({length:50},(_,i)=>{
+  const x=(i*31+7)%100, len=2.4+(i%7)*.15, delay=(i%11)*.053, drift=(i%13-6)*12;
+  return '<i style="--x:'+x+'%;--t:'+len+'s;--delay:'+delay+'s;--drift:'+drift+'px;--c:'+colors[i%colors.length]+'"></i>';
+ }).join('');
+ confettiTimer=setTimeout(()=>conf.replaceChildren(),4500);
+}
+const symbols=[['♥','corazón'],['✿','flor'],['★','estrella'],['✉','carta']];
+function resetMemory(){
+ clearTimeout(memoryTimer);
+ const cards=[0,0,1,1,2,2,3,3];for(let i=cards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]]}
+ memory={cards,open:[],found:new Set(),moves:0,blocked:false,done:false};
+ $('victoria3').hidden=true;$('ir-final').hidden=true;
+ $('estado3').textContent='No hay cronómetro. Tómate tu tiempo.';drawMemory();
+}
+function drawMemory(focus=-1){
+ $('memoria').innerHTML=memory.cards.map((v,i)=>{
+  const won=memory.found.has(i),visible=won||memory.open.includes(i),name='Carta '+(i+1)+(visible?', '+symbols[v][1]:'')+(won?', encontrada':'');
+  return '<button type="button" class="memory-card '+(won?'matched':visible?'flipped':'')+'" data-card="'+i+'" aria-label="'+name+'" aria-pressed="'+visible+'" '+(won?'disabled':'')+'><span aria-hidden="true">'+(visible?symbols[v][0]:'✧')+'</span></button>';
+ }).join('');
+ $('parejas').textContent='Parejas: '+memory.found.size/2+'/4';
+ $('jugadas').textContent='Jugadas: '+memory.moves;
+ if(focus>=0)$('memoria').querySelector('[data-card="'+focus+'"]')?.focus({preventScroll:true});
+}
+function flipCard(i){
+ if(screen!=='nivel3'||!memory||memory.done||memory.blocked||i<0||i>=memory.cards.length||memory.found.has(i)||memory.open.includes(i))return;
+ memory.open.push(i);
+ if(memory.open.length===1){$('estado3').textContent='Ahora elige otra carta.';drawMemory(i);return}
+ memory.moves++;const [a,b]=memory.open;
+ if(memory.cards[a]===memory.cards[b]){
+  memory.found.add(a);memory.found.add(b);memory.open=[];
+  memory.done=memory.found.size===8;
+  $('estado3').textContent=memory.done?'¡Cuatro parejas!':'¡Pareja encontrada!';
+  const next=memory.cards.findIndex((_,n)=>!memory.found.has(n));drawMemory(next);
+  if(memory.done)celebrate('victoria3','ir-final');
+ }else{
+  memory.blocked=true;drawMemory(i);$('estado3').textContent='No coinciden. Fíjate dónde estaban.';
+  memoryTimer=setTimeout(()=>{memory.open=[];memory.blocked=false;$('estado3').textContent='Prueba con otra pareja.';drawMemory(i)},850);
+ }
+}
+$('memoria').addEventListener('click',e=>{const b=e.target.closest('[data-card]');if(b)flipCard(Number(b.dataset.card))});
+$('reiniciar3').addEventListener('click',resetMemory);
+const melody=$('melodia');
+const tiktokHost=$('infinity-player');
+const TIKTOK_PLAYER='https://www.tiktok.com/player/v1/7526766854803639557?controls=1&description=0&rel=0&loop=0&autoplay=1';
+function verInfinity(){
+ melody.pause();
+ if(tiktokHost.firstChild)return;
+ const frame=document.createElement('iframe');
+ frame.title='Infinity de Jaymes Young, traducción en español dentro del video';
+ frame.allow='autoplay; fullscreen; encrypted-media; picture-in-picture';
+ frame.referrerPolicy='no-referrer';
+ frame.setAttribute('allowfullscreen','');
+ frame.src=TIKTOK_PLAYER;
+ tiktokHost.replaceChildren(frame);tiktokHost.hidden=false;
+ $('ver-infinity').hidden=true;$('cerrar-infinity').hidden=false;
+}
+function cerrarInfinity(){
+ tiktokHost.replaceChildren();tiktokHost.hidden=true;
+ $('ver-infinity').hidden=false;$('cerrar-infinity').hidden=true;
+}
+$('ver-infinity').addEventListener('click',verInfinity);
+$('cerrar-infinity').addEventListener('click',cerrarInfinity);
+const musicButton=$('tocar-musica');
+async function iniciarMelodia(reinicio=false){
+ try{
+  if(tiktokHost.firstChild)cerrarInfinity();
+  if(reinicio||melody.ended)melody.currentTime=0;
+  melody.muted=false;
+  const promise=melody.play(); // Se llama desde el toque o clic que abre la sorpresa.
+  if(promise)await promise;
+ }catch{$('estado-musica').textContent='Pulsa «Reproducir canción». Si no suena, usa «Abrir solo la canción».';}
+}
+musicButton.addEventListener('click',()=>{if(melody.paused||melody.ended)iniciarMelodia();else melody.pause()});
+$('repetir-musica').addEventListener('click',()=>iniciarMelodia(true));
+melody.addEventListener('playing',()=>{$('estado-musica').textContent='Sonando: Donde estás tú.';musicButton.textContent='Pausar canción';});
+function audioEnPausa(){
+ musicButton.textContent='▶ Reproducir canción';
+ $('estado-musica').textContent=melody.ended?'Terminó la melodía.':'Melodía en pausa.';
+}
+melody.addEventListener('pause',audioEnPausa);melody.addEventListener('ended',audioEnPausa);
+melody.addEventListener('error',()=>{$('estado-musica').textContent='No se pudo cargar la melodía. Prueba «Abrir solo la canción».'});
+$('repetir').addEventListener('click',()=>{
+ cerrarInfinity();melody.pause();try{melody.currentTime=0}catch{}
+ clearTimeout(confettiTimer);$('confeti').replaceChildren();$('pausa-inicio').textContent='';evasive.dataset.spot='0';intentosNo=0;ultimoSalto=-Infinity;
+ $('fecha').value='';$('error-fecha').textContent='';$('estado-musica').textContent='';$('carta-panel').hidden=true;
+ $('carta').setAttribute('aria-expanded','false');$('carta').textContent='Leer la cartica';show('inicio');
+});
+show('inicio');
+</script>
+</body></html>
